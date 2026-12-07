@@ -1,41 +1,47 @@
-# portfolio-oop: 객체지향으로 개선한 포트폴리오 생성기
+# portfolio-oop
 
-손으로 쓰던 포트폴리오의 **프로젝트 카드**를, Python 객체가 데이터를 검증하고 HTML을 **생성**하도록 바꿨습니다.
+1차 과제에서 만든 포트폴리오의 프로젝트 카드 부분을 Python 객체로 관리하고, 페이지를 자동으로 생성하도록 개선했다.
 
 - 생성된 페이지: https://dodohyun-ux.github.io/portfolio-oop/
-- 개선 전 코드: 태그 [`before-oop`](https://github.com/dodohyun-ux/portfolio-oop/tree/before-oop) (`before/` 폴더에도 같은 사본을 두었습니다)
-- 전후 비교: [`before-oop...main`](https://github.com/dodohyun-ux/portfolio-oop/compare/before-oop...main)
+- 개선 전 코드: [`before-oop` 태그](https://github.com/dodohyun-ux/portfolio-oop/tree/before-oop) (같은 내용을 `before/` 폴더에도 넣어 두었다)
+- 변경 내용 비교: [before-oop...main](https://github.com/dodohyun-ux/portfolio-oop/compare/before-oop...main)
 
-## 실행 방법 (Python 3.10 이상, 외부 라이브러리 없음)
+## 실행 방법
+
+Python 3.10 이상이면 되고, 따로 설치할 라이브러리는 없다.
 
 ```bash
-python build.py                                        # data/projects.json -> docs/index.html, docs/profile-README.md
-python -m unittest -v                                  # 테스트 25개
-python build.py --data examples/invalid-projects.json  # 잘못된 데이터 확인 (빌드 중단, 기존 파일 유지)
+python build.py                                        # 페이지 생성
+python -m unittest -v                                  # 테스트 실행 (25개)
+python build.py --data examples/invalid-projects.json  # 잘못된 데이터를 넣었을 때 확인
 ```
 
-**새 프로젝트 추가:** `data/projects.json`에 항목 하나(`title`, `start`, `end`, `tags`, `summary`)를 추가하고 `python build.py`를 실행합니다. 코드는 고치지 않습니다.
-**사이트에 반영:** `docs/`가 GitHub Pages 경로입니다. 생성된 `docs/index.html`은 기존 포트폴리오 저장소에 그대로 복사해도 되고, `docs/profile-README.md`는 프로필 README로 씁니다.
+`python build.py`를 실행하면 `data/projects.json`을 읽어서 `docs/index.html`(포트폴리오 페이지)과 `docs/profile-README.md`(GitHub 프로필용 표)를 만든다.
+GitHub Pages는 `main` 브랜치의 `docs/` 폴더로 설정했기 때문에, 빌드 결과를 커밋하고 푸시하면 사이트에 바로 반영된다.
 
-## 1. 무엇을 왜 개선했나
+새 프로젝트를 추가할 때는 `data/projects.json`에 `title`, `start`, `end`, `tags`, `summary`를 가진 항목을 하나 추가하고 다시 빌드하면 된다. 파이썬 코드는 수정하지 않아도 된다.
+
+## 1. 개선한 기능과 이유
+
+이전에는 같은 프로젝트 정보를 포트폴리오의 `index.html`과 프로필 `README.md` 두 곳에 직접 적었다. 그러다 보니 한쪽만 고치고 다른 쪽을 놓치는 일이 있었고, 카드 번호(01, 02, 03)도 순서를 바꾸면 하나씩 다시 고쳐야 했다. 제목을 비우거나 기간을 잘못 적어도 확인할 방법이 없었다.
 
 | | 개선 전 | 개선 후 |
 |---|---|---|
-| 프로젝트 정보 | `index.html`과 프로필 `README.md`에 **각각 손으로** 작성 | `data/projects.json` **한 곳**에만 작성 |
-| 카드 번호 01·02·03 | 직접 입력, 순서가 바뀌면 전부 수정 | 렌더러가 순서대로 자동 부여 |
-| 규칙 검사 | 없음 (빈 제목, 잘못된 기간도 그대로 게시) | 객체가 생성될 때 검사하고 잘못되면 빌드 중단 |
-| 정렬 | 쓴 순서 그대로 | 종료월 기준 최신순, 기간 표시 추가 |
-
-같은 내용을 두 파일에 따로 적다 보니 한쪽만 고쳐 내용이 어긋나는 일이 생겼습니다. 그래서 **데이터는 한 곳, 규칙은 객체 안, 표현 방식은 교체 가능**하게 만들었습니다.
+| 프로젝트 정보 | HTML과 README에 각각 직접 작성 | `data/projects.json` 한 곳에만 작성 |
+| 카드 번호 | 직접 입력 | 순서에 맞게 자동으로 붙음 |
+| 잘못된 값 | 그대로 게시됨 | 빌드할 때 검사해서 막음 |
+| 정렬 | 작성한 순서 | 종료월 기준 최신순, 기간 표시 추가 |
 
 ## 2. 주요 객체와 협력
 
-| 객체 | 아는 것 (상태) | 하는 일 (책임) | 협력 대상 |
-|---|---|---|---|
-| `Project` | 제목, 기간, 태그, 설명 | 자기 값이 규칙에 맞는지 생성 시 검사, 기간 표기 | 없음 |
-| `Portfolio` | Project 목록 (`_projects`) | 중복 제목 거부, 최신순 **스냅샷** 제공 | Project |
-| `HtmlCardRenderer` / `MarkdownTableRenderer` | 없음 | 목록을 카드 HTML / 표 Markdown으로 표현 | Project |
-| `PageBuilder` | 주입받은 renderer | 템플릿의 `{{PROJECTS}}` 자리를 채움 | Portfolio, renderer |
+| 객체 | 가지고 있는 정보 | 담당하는 일 |
+|---|---|---|
+| `Project` | 제목, 시작월, 종료월, 태그, 설명 | 만들어질 때 자기 값이 규칙에 맞는지 검사한다 |
+| `Portfolio` | Project 목록 | 같은 제목이 두 번 들어오지 않게 막고, 최신순 목록을 돌려준다 |
+| `HtmlCardRenderer`, `MarkdownTableRenderer` | 없음 | 프로젝트 목록을 카드 HTML 또는 Markdown 표로 바꾼다 |
+| `PageBuilder` | 사용할 renderer | 템플릿의 `{{PROJECTS}}` 자리에 renderer 결과를 넣는다 |
+
+페이지를 만들 때의 순서는 다음과 같다.
 
 ```mermaid
 sequenceDiagram
@@ -45,59 +51,69 @@ sequenceDiagram
     participant F as Portfolio
     participant G as PageBuilder
     participant R as Renderer
-    B->>L: data/projects.json 읽기
-    L->>P: from_dict(항목) — 규칙 검사
-    L->>F: add(project) — 중복 검사
-    B->>G: PageBuilder(HtmlCardRenderer()).build(portfolio, 템플릿)
+    B->>L: projects.json 읽기
+    L->>P: from_dict(항목) - 값 검사
+    L->>F: add(project) - 중복 검사
+    B->>G: build(portfolio, 템플릿)
     G->>F: latest_first()
-    F-->>G: 최신순 tuple
-    G->>R: render(projects)
+    F-->>G: 최신순 목록(tuple)
+    G->>R: render(목록)
     R-->>G: 카드 HTML
-    G-->>B: 완성된 페이지 → docs/index.html
+    G-->>B: 완성된 페이지
 ```
 
-**"페이지 만들기" 한 번의 흐름:** `build.py`가 요청을 받습니다. `load_portfolio`가 JSON 항목마다 `Project`를 만들고(값 검사), `Portfolio.add`로 넣습니다(중복 검사). `PageBuilder`는 `Portfolio`에 최신순 목록을 받아, 주입받은 renderer에게 표현을 맡기고, 결과를 템플릿에 끼웁니다. 같은 `PageBuilder`에 renderer만 바꿔 끼우면 프로필 README 표가 만들어집니다.
+1. `build.py`가 `load_portfolio`로 JSON 파일을 읽는다.
+2. 항목마다 `Project`를 만들면서 값을 검사하고, `Portfolio.add`로 추가하면서 중복을 검사한다.
+3. `PageBuilder`가 `Portfolio`에서 최신순 목록을 받아 renderer에게 넘긴다.
+4. renderer가 만든 결과를 템플릿에 넣어 파일로 저장한다.
+
+`PageBuilder`는 같은 클래스를 쓰고 renderer만 바꿔서 넣으면, HTML 페이지와 프로필 README 표를 각각 만들 수 있다.
 
 ## 3. 적용한 객체지향 개념
 
-- **캡슐화·불변식 (Ch02):** `Project`는 `@dataclass(frozen=True)`와 `__post_init__`으로 *생성이 성공하면 항상 유효*하고, 생성 후에는 값을 바꿀 수 없습니다. 태그는 받은 list를 tuple로 **복사해 보관(copy in)**합니다.
-- **실패 원자성 (Ch02):** `Portfolio.add`는 모든 검사를 통과한 뒤에만 `append`하므로, 거부되면 목록이 그대로입니다. 빌드도 두 결과를 모두 만든 뒤에만 파일을 씁니다.
-- **스냅샷 반환 (Ch02):** `latest_first()`는 내부 list가 아니라 정렬된 **tuple**을 돌려주므로, 밖에서 `clear()`로 목록을 망가뜨릴 수 없습니다.
-- **책임 분리와 협력 (Ch03):** 값 규칙(Project), 목록 규칙(Portfolio), 표현(Renderer), 조립(PageBuilder)을 나눴습니다.
-- **인터페이스와 생성자 주입 (Ch03):** `ProjectRenderer`(Protocol)는 `render(projects) -> str`만 약속합니다. `PageBuilder`는 생성할 때 renderer를 받으므로, 같은 코드로 HTML과 Markdown을 만듭니다.
-- **상속을 쓰지 않은 이유 (Ch04):** 두 renderer는 공유할 코드가 없고 "형식만 다른 같은 역할"입니다. 그래서 부모 클래스 대신 Protocol과 주입(**조합**)을 택했습니다. 새 형식이 필요하면 `render`만 가진 클래스를 하나 추가하면 됩니다.
+- **캡슐화와 불변식**: `Project`는 `@dataclass(frozen=True)`로 만들고 `__post_init__`에서 값을 검사한다. 수업 자료의 `PlanEntry`와 같은 방식이다. 검사를 통과해야만 객체가 만들어지고, 만들어진 뒤에는 값을 바꿀 수 없다.
+- **복사해서 받기와 스냅샷 돌려주기**: 태그는 받은 list를 tuple로 복사해서 저장한다. `Portfolio.latest_first()`는 내부 list 대신 tuple을 돌려준다(수업의 `StudyPlan.snapshot()`). 그래서 밖에서 원본 목록을 바꿀 수 없다.
+- **실패해도 상태 유지**: `Portfolio.add`는 검사를 모두 통과한 뒤에만 목록에 추가한다. 빌드도 결과물 두 개를 다 만든 뒤에 파일을 쓰기 때문에, 중간에 실패하면 기존 파일이 그대로 남는다.
+- **인터페이스와 생성자 주입**: `ProjectRenderer`(Protocol)는 `render(projects) -> str` 메서드만 정해 둔다. `PageBuilder`는 만들 때 renderer를 받는다. 수업의 `PlainFormatter`/`LoudFormatter` 예제와 같은 구조다.
+- **상속을 쓰지 않은 이유**: 두 renderer는 같이 쓸 코드가 없고 출력 형식만 다르다. 그래서 부모 클래스를 만들지 않고 Protocol과 주입(조합)을 사용했다. 다른 형식이 필요해지면 `render`가 있는 클래스를 하나 추가하면 된다.
 
 ## 4. 중요한 설계 결정
 
-**결정 1. 규칙은 데이터를 가진 객체가 지킨다.**
-기간·제목 검사를 `build.py`나 렌더러에 두면, 다른 곳에서 Project를 만들 때 검사를 빼먹을 수 있습니다. 그래서 규칙을 `Project.__post_init__`(값)과 `Portfolio.add`(목록)에만 두었습니다. 유효한 Project만 존재하므로 렌더러는 검사 없이 표현만 합니다.
+**규칙은 데이터를 가진 객체 안에 둔다.**
+제목이나 기간 검사를 `build.py`나 renderer에서 하면, 다른 곳에서 `Project`를 만들 때 검사를 빠뜨릴 수 있다. 그래서 값에 대한 규칙은 `Project`에, 목록에 대한 규칙(중복 제목)은 `Portfolio`에만 두었다. 올바른 `Project`만 존재하니까 renderer는 검사 없이 출력만 하면 된다.
 
-**결정 2. 잘못된 데이터는 문제를 모두 모아 알리고, 아무 파일도 쓰지 않는다.**
-첫 오류에서 멈추면 하나 고치고 다시 실행하기를 반복해야 합니다. 그래서 `load_portfolio`는 모든 항목의 문제를 번호와 함께 모은 뒤 `PortfolioDataError`를 냅니다. 이 경우 `docs/`의 기존 페이지는 그대로 남아, 잘못된 페이지가 게시되지 않습니다.
+**잘못된 데이터는 한 번에 모두 알려 주고, 파일은 쓰지 않는다.**
+첫 번째 오류에서 바로 멈추면 하나 고치고 다시 실행하는 과정을 반복해야 한다. 그래서 `load_portfolio`는 모든 항목을 검사한 뒤 문제를 번호와 함께 모아서 `PortfolioDataError`로 알려 준다. 이때는 파일을 쓰지 않으므로, 잘못된 페이지가 게시되지 않고 이전 페이지가 그대로 유지된다.
 
-## 5. 확인 사례 (`python -m unittest -v` 25개 통과)
+## 5. 확인한 동작
 
-| 구분 | 입력·조건 | 예상 결과 | 실제 결과 | 테스트 |
-|---|---|---|---|---|
-| 정상 | 실제 데이터 3개로 빌드 | 카드 3개, 최신순, 기간 표시 | 일치 (브라우저에서도 확인) | `test_refactor_keeps_the_same_cards_as_before` |
-| 유지(리팩터링) | 개선 전 `before/index.html` vs 생성 페이지 | 카드 제목·태그·설명이 같음 | 같음 (`git diff`상 바뀐 것은 기간 줄과 순서뿐) | 위와 같음 |
-| 확장 | JSON에 `RL Challenge`(2026-11~12) 추가 | HTML 카드 4개, 01번이 새 항목, README 표에도 추가 | 일치 | `test_new_project_appears_in_both_outputs_newest_first` |
-| 예외 | 빈 제목 / 거꾸로 된 기간 / 중복 제목 / tags 누락 | 4개 문제를 한 번에 보고, 빌드 중단 | 4개 보고, exit 1 | `test_invalid_data_stops_build_and_keeps_old_files` |
-| 상태 유지 | 위 실패 시 기존 `index.html` | 기존 내용 그대로, 새 파일 없음 | 그대로 | 위와 같음 |
-| 상태 유지 | 중복 제목 `add` 거부 후 | 개수 1개, 기존 항목 그대로 | 일치 | `test_duplicate_title_is_refused_and_state_is_kept` |
-| 상태 유지 | `latest_first()` 결과에 `clear()` | 거부(AttributeError), 원본 유지 | 일치 | `test_snapshot_cannot_change_portfolio` |
-| 상태 유지 | 생성된 Project의 `end`를 직접 수정 | 거부(FrozenInstanceError) | 일치 | `test_project_cannot_be_changed_after_creation` |
-| 경계 | 프로젝트 0개 | "아직 등록된 프로젝트가 없습니다" 표시 | 일치 | `test_empty_data_builds_page_with_message` |
-| 경계 | 같은 달에 끝난 두 프로젝트 | 입력 순서 유지 | 일치 | `test_same_month_keeps_insertion_order` |
-| 표현 | 제목 `<script>` | HTML에서 escape, 실행 안 됨 | `&lt;script&gt;` | `test_html_escapes_and_formats` |
+`python -m unittest -v`로 테스트 25개를 실행했고 모두 통과했다. 생성된 페이지는 브라우저에서도 직접 확인했다.
+
+| 구분 | 입력 / 조건 | 예상 결과 | 실제 결과 |
+|---|---|---|---|
+| 정상 | 실제 데이터 3개로 빌드 | 카드 3개, 최신순, 기간 표시 | 예상대로 나옴 |
+| 기존 동작 유지 | 개선 전 `before/index.html`과 생성된 페이지 비교 | 카드 제목, 태그, 설명이 같음 | 같음. `git diff`에서는 기간 줄 추가와 순서 변경만 보임 |
+| 확장 | JSON에 `RL Challenge`(2026-11 ~ 2026-12) 추가 | 카드 4개, 새 항목이 01번, README 표에도 추가 | 예상대로 나옴 |
+| 예외 | 빈 제목, 거꾸로 된 기간, 중복 제목, tags 누락 | 문제 4개를 한 번에 출력하고 빌드 중단 | 4개 출력, 종료 코드 1 |
+| 상태 유지 | 위 예외 상황에서 기존 `index.html` | 내용이 바뀌지 않음 | 그대로 유지 |
+| 상태 유지 | 중복 제목을 `add` | 거부되고 목록은 1개 그대로 | 예상대로 |
+| 상태 유지 | `latest_first()` 결과에 `clear()` 호출 | 오류가 나고 원본 유지 | AttributeError, 원본 유지 |
+| 상태 유지 | 만든 Project의 `end` 값 직접 변경 | 오류 | FrozenInstanceError |
+| 경계 | 프로젝트 0개 | "아직 등록된 프로젝트가 없습니다" 표시 | 예상대로 |
+| 경계 | 같은 달에 끝난 프로젝트 2개 | 입력한 순서 유지 | 예상대로 |
+| 표현 | 제목에 `<script>` 입력 | HTML에서 문자로만 보임 | `&lt;script&gt;`로 변환됨 |
+
+각 사례의 테스트 코드는 `tests/` 폴더에 있다. 예외 사례는 `examples/invalid-projects.json`으로 직접 실행해 볼 수 있다.
 
 ## 6. 다른 방법과 비교
 
-- **이점:** 콘텐츠를 한 곳에서 관리하고, 잘못된 값은 게시 전에 걸러지며, 새 출력 형식은 클래스 하나로 추가됩니다.
-- **비용:** 내용을 바꿀 때마다 `python build.py`를 실행해야 합니다. 파일 수도 늘었습니다.
-- **한계:** 정적 생성이라 방문자가 검색·필터를 할 수는 없습니다(JavaScript 방식이 필요). 설명의 꾸밈은 `코드`, **강조** 두 가지만 지원합니다.
-- **JavaScript로 브라우저에서 만드는 방식과 비교:** 그 방식은 상호작용이 가능하지만, 검증이 방문자 브라우저에서 일어나 잘못된 데이터도 일단 게시됩니다. 이 방식은 게시 **전에** 막습니다.
+- **좋아진 점**: 내용을 한 곳에서만 관리하면 된다. 잘못된 값은 게시하기 전에 걸러진다. 새 출력 형식은 클래스 하나로 추가할 수 있다.
+- **비용**: 내용을 바꿀 때마다 `python build.py`를 실행해야 하고, 파일 수가 늘었다.
+- **한계**: 미리 페이지를 만들어 두는 방식이라, 방문자가 페이지에서 검색하거나 필터링하는 기능은 없다. 설명의 서식도 `코드`와 **굵게** 두 가지만 지원한다.
+- **JavaScript 방식과 비교**: JavaScript로 브라우저에서 처리하면 검색 같은 상호작용을 넣을 수 있다. 하지만 검사가 방문자 브라우저에서 이루어지기 때문에, 잘못된 데이터도 일단 게시된다. 이 방식은 게시하기 전에 막을 수 있어서 선택했다.
 
-## 참고
-- 수업 자료: 객체지향프로그래밍 Chapter 01–04 (Task 예제, PlanEntry frozen dataclass, StudyPlan 스냅샷, Formatter와 Protocol, 생성자 주입)
-- 페이지 디자인: 1차 과제에서 직접 만든 포트폴리오 (`before/`). 외부 템플릿은 사용하지 않았습니다.
+## 참고 자료
+
+- 객체지향프로그래밍 강의자료 Chapter 01~04 (Task, PlanEntry, StudyPlan, Formatter, Protocol, 생성자 주입 예제)
+- 페이지 디자인은 1차 과제에서 만든 내 포트폴리오를 그대로 사용했다 (`before/`). 외부 템플릿은 사용하지 않았다.
+- 설계 아이디어 정리와 코드 초안 작성에 AI(Claude)를 활용했다. 구조와 규칙은 직접 검토했고, 테스트와 브라우저 확인은 직접 실행해서 결과를 확인했다.
