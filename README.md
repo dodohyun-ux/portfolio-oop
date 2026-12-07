@@ -116,4 +116,3 @@ sequenceDiagram
 
 - 객체지향프로그래밍 강의자료 Chapter 01~04 (Task, PlanEntry, StudyPlan, Formatter, Protocol, 생성자 주입 예제)
 - 페이지 디자인은 1차 과제에서 만든 내 포트폴리오를 그대로 사용했다 (`before/`). 외부 템플릿은 사용하지 않았다.
-- 설계 아이디어 정리와 코드 초안 작성에 AI(Claude)를 활용했다. 구조와 규칙은 직접 검토했고, 테스트와 브라우저 확인은 직접 실행해서 결과를 확인했다.
