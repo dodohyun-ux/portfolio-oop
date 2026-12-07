@@ -116,3 +116,6 @@ footer {
   .term-body { font-size: 13px; padding: 16px; }
   .contact .k { width: 64px; }
 }
+.card .period { margin: 6px 0 0; font: 12px var(--mono); color: var(--muted); }
+.card .period + p { margin-top: 6px; }
+.empty { color: var(--muted); font-family: var(--mono); }

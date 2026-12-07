@@ -64,18 +64,21 @@
       <div class="grid">
         <article class="card">
           <header><span class="tag">01</span><h3>MLP from Scratch · Fashion-MNIST</h3></header>
+          <p class="period">2026.11</p>
           <p><code>torch.nn</code> · <code>torch.optim</code> 없이 tensor 연산과 autograd만으로 MLP, softmax, cross-entropy, SGD를 구현. 은닉층 · 활성화 · lr · 초기화를 바꾼 7개 실험으로 val acc를 <strong>84.95% → 89.94%</strong>로 끌어올렸습니다.</p>
           <ul class="stack"><li>From scratch</li><li>autograd</li><li>Hyperparameter tuning</li></ul>
         </article>
         <article class="card">
-          <header><span class="tag">02</span><h3>PyTorch MLP · CIFAR-10</h3></header>
-          <p><code>nn.Module</code> · DataLoader · TensorBoard · 체크포인트로 학습 파이프라인을 구성(MNIST 98.01%). CIFAR-10(57.68%)에서 optimizer · lr · 데이터 증강을 비교하고, 클래스별 정확도와 혼동 행렬로 MLP의 한계를 분석했습니다.</p>
-          <ul class="stack"><li>PyTorch</li><li>TensorBoard</li><li>Error analysis</li></ul>
-        </article>
-        <article class="card">
-          <header><span class="tag">03</span><h3>Dropout</h3></header>
+          <header><span class="tag">02</span><h3>Dropout</h3></header>
+          <p class="period">2026.11</p>
           <p>dropout 레이어를 직접 구현한 MLP와 <code>nn.Dropout</code>을 쓴 간결 구현을 비교하며, 일반화와 과적합 방지 원리를 정리했습니다.</p>
           <ul class="stack"><li>Regularization</li><li>Dropout</li><li>d2l</li></ul>
+        </article>
+        <article class="card">
+          <header><span class="tag">03</span><h3>PyTorch MLP · CIFAR-10</h3></header>
+          <p class="period">2026.10</p>
+          <p><code>nn.Module</code> · DataLoader · TensorBoard · 체크포인트로 학습 파이프라인을 구성(MNIST 98.01%). CIFAR-10(57.68%)에서 optimizer · lr · 데이터 증강을 비교하고, 클래스별 정확도와 혼동 행렬로 MLP의 한계를 분석했습니다.</p>
+          <ul class="stack"><li>PyTorch</li><li>TensorBoard</li><li>Error analysis</li></ul>
         </article>
       </div>
     </section>
